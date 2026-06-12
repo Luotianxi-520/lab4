@@ -8,7 +8,7 @@ def print_usage():
     """输出使用说明。"""
     print("用法:")
     print("  python main.py add <任务标题>")
-    print("  python main.py list")
+    print("  python main.py list [--status done|todo]")
     print("  python main.py done <任务编号>")
     print("  python main.py delete <任务编号>")
     print("  python main.py search <关键词>")
@@ -40,10 +40,17 @@ def handle_add(args):
     print(msg)
 
 
-def handle_list():
-    tasks = tm.list_tasks()
+def handle_list(args=None):
+    status_filter = None
+    if args:
+        for i, arg in enumerate(args):
+            if arg == "--status" and i + 1 < len(args):
+                status_filter = args[i + 1]
+                break
+    tasks = tm.list_tasks(status_filter=status_filter)
     if not tasks:
-        print("暂无任务。")
+        label = status_filter if status_filter else "任何"
+        print(f"暂无{label}任务。")
         return
     for task in tasks:
         status = "[x]" if task["status"] == "done" else "[ ]"
@@ -117,8 +124,10 @@ def dispatch(command, args):
     """根据命令名分发到对应处理函数。"""
     if command in COMMANDS:
         handler = COMMANDS[command]
-        if command == "list" or command == "stats":
+        if command == "stats":
             handler()
+        elif command == "list":
+            handler(args)
         else:
             handler(args)
     else:
