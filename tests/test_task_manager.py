@@ -114,6 +114,41 @@ def test_delete_nonexistent_task():
     assert "不存在" in msg
 
 
+# ── edit_task ────────────────────────────────────────────
+
+def test_edit_existing_task():
+    """修改存在任务的标题。"""
+    task_manager.add_task("原标题")
+    success, msg = task_manager.edit_task(1, "新标题")
+
+    assert success is True
+    assert "已更新" in msg
+    tasks = storage.load_tasks()
+    assert tasks[0]["title"] == "新标题"
+
+
+def test_edit_nonexistent_task():
+    """修改不存在任务返回 success=False。"""
+    success, msg = task_manager.edit_task(999, "新标题")
+
+    assert success is False
+    assert "不存在" in msg
+
+
+def test_edit_empty_title():
+    """修改为空标题时抛出 ValueError。"""
+    task_manager.add_task("任务")
+    with pytest.raises(ValueError, match="任务标题不能为空"):
+        task_manager.edit_task(1, "")
+
+
+def test_edit_whitespace_title():
+    """修改为纯空白标题时抛出 ValueError。"""
+    task_manager.add_task("任务")
+    with pytest.raises(ValueError, match="任务标题不能为空"):
+        task_manager.edit_task(1, "   ")
+
+
 # ── ID 管理 ───────────────────────────────────────────────
 
 def test_id_auto_increment():
