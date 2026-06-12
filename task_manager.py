@@ -27,9 +27,12 @@ def add_task(title):
     return task
 
 
-def list_tasks():
-    """返回所有任务列表。"""
-    return load_tasks()
+def list_tasks(status_filter=None):
+    """返回任务列表。status_filter 为 'todo'/'done'/None（全部）。"""
+    tasks = load_tasks()
+    if status_filter:
+        tasks = [t for t in tasks if t["status"] == status_filter]
+    return tasks
 
 
 def done_task(task_id):
