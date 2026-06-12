@@ -60,6 +60,22 @@ def delete_task(task_id):
     return False, f"任务 [{task_id}] 不存在。"
 
 
+def edit_task(task_id, new_title):
+    """修改指定编号任务的标题。
+    返回 (success, message) 元组。
+    """
+    if not new_title or not new_title.strip():
+        raise ValueError("任务标题不能为空")
+    tasks = load_tasks()
+    for task in tasks:
+        if task["id"] == task_id:
+            old_title = task["title"]
+            task["title"] = new_title.strip()
+            save_tasks(tasks)
+            return True, f"任务 [{task_id}] 已更新: {old_title} -> {new_title.strip()}"
+    return False, f"任务 [{task_id}] 不存在。"
+
+
 def search_tasks(keyword):
     """模糊搜索标题中包含 keyword 的任务，返回匹配的任务列表。"""
     tasks = load_tasks()
