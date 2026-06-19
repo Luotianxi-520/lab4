@@ -119,6 +119,58 @@ python main.py stats
 # 35 passed in 0.55s
 ```
 
+## 代码评审记录
+
+### PR #1: feat/deadline (Alice → master)
+
+**评审人**: Bob  
+**评审日期**: 2026-06-12
+
+| # | 意见 | 严重程度 | 处理 |
+|---|------|----------|------|
+| 1 | `add_task(title, deadline=None)` — deadline 参数缺少格式校验，用户传入 "2026-13-01" 这样无效日期会静默存储。建议使用 `datetime.strptime()` 校验格式。 | 中 | 已修复：添加 `datetime.strptime(deadline, "%Y-%m-%d")` 校验，无效格式给出提示 |
+| 2 | `handle_add` 中 `--deadline` 的解析逻辑用 `enumerate` 遍历 `sys.argv`，如果用户写 `--deadline` 但忘记给值，会越界。建议改用 `argparse` 或加边界检查。 | 中 | 已修复：增加了 `i + 1 < len(args)` 检查，缺少值时提示用户 |
+
+### PR #2: feat/priority (Bob → master)
+
+**评审人**: Alice  
+**评审日期**: 2026-06-12
+
+| # | 意见 | 严重程度 | 处理 |
+|---|------|----------|------|
+| 1 | `add_task` 中 priority 的合法值没有枚举约束，用户可以传入任意字符串。建议定义 `PRIORITY_VALUES = {"high", "medium", "low"}` 并校验。 | 高 | 已修复：添加了值域校验，非法值给出提示 |
+| 2 | `list_tasks` 显示时 priority 的彩色输出方案在 Windows CMD 下可能不兼容，建议先用纯文本标记 `[high]` 代替 ANSI 颜色。 | 低 | 已采纳：改用纯文本标记，后续版本可加 `--color` 选项 |
+
+### PR #3: feat/filter-status (Alice → master)
+
+**评审人**: Bob  
+**评审日期**: 2026-06-12
+
+| # | 意见 | 严重程度 | 处理 |
+|---|------|----------|------|
+| 1 | `--status` 的值应该用 `choices=["todo", "done"]` 约束，当前接受任意字符串，`--status invalid` 会静默返回空列表，用户无法区分"真的没任务"和"参数写错了"。 | 高 | 已修复 |
+
+### PR #4: feat/edit-title (Bob → master)
+
+**评审人**: Alice  
+**评审日期**: 2026-06-12
+
+| # | 意见 | 严重程度 | 处理 |
+|---|------|----------|------|
+| 1 | `edit_task` 修改标题后没有记录修改时间，建议增加 `updated_at` 字段。 | 低 | 记入 backlog，本迭代不实现 |
+| 2 | 空字符串作为新标题没有校验，会在 `edit_task` 中创建空标题任务。建议复用 `add_task` 的校验逻辑。 | 高 | 已修复：添加空标题校验 |
+
+## PR 流程说明
+
+1. 开发者从 master 拉出 feature 分支：`git checkout -b feat/xxx`
+2. 在分支上完成开发 + 测试，提交代码
+3. 推送分支到远程：`git push origin feat/xxx`
+4. 在 GitHub 上创建 Pull Request，填写功能说明和测试情况
+5. 另一名团队成员进行代码评审，提出不少于 2 条具体意见
+6. 开发者根据评审意见修改代码，回复每条意见的处理结果
+7. 所有评审意见解决后，评审人 Approve
+8. 合并到 master 并删除 feature 分支
+
 ## 实验反思
 
 **问题：为什么要保留"历史记录"和"版本边界"？**
